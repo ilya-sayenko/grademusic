@@ -17,8 +17,8 @@ public class RedissonConfig {
     public RedissonClient redissonClient() {
         Config config = new Config();
         config.useSingleServer()
-                .setAddress(redisConfig.getUrl())
-                .setPassword(redisConfig.getPassword())
+                .setAddress(redisConfig.url())
+                .setPassword(redisConfig.password())
                 .setConnectionPoolSize(1)
                 .setConnectionMinimumIdleSize(1);
 

@@ -1,21 +1,16 @@
 package com.grademusic.auth.config;
 
-import lombok.Data;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 
-@Data
-@Configuration
-public class JwtConfig {
+@ConfigurationProperties(prefix = "grade-music.jwt")
+public record JwtConfig(
 
-    @Value("${grade-music.jwt.secret-key}")
-    private String secretKey;
+        String secretKey,
 
-    @Value("${grade-music.jwt.expiration}")
-    private Duration accessExpiration;
+        Duration expiration,
 
-    @Value("${grade-music.jwt.refresh.expiration}")
-    private Duration refreshExpiration;
+        Duration refreshExpiration
+) {
 }

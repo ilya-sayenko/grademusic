@@ -27,7 +27,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         RefreshToken refreshTokenEntity = RefreshToken.builder()
                 .userId(user.getId())
                 .token(refreshToken)
-                .expireDate(LocalDateTime.now().plus(jwtConfig.getRefreshExpiration()))
+                .expireDate(LocalDateTime.now().plus(jwtConfig.refreshExpiration()))
                 .build();
         return refreshTokenRepository.save(refreshTokenEntity);
     }

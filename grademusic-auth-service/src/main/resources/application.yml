@@ -1,14 +1,14 @@
 server:
-  port: 8081
+  port: ${APP_AUTH_SERVICE_PORT}
 
 spring:
   application:
     name: grademusic-auth-service
   datasource:
     driver-class-name: "org.postgresql.Driver"
-    url: "jdbc:postgresql://localhost:5432/grademusic"
-    username: "postgres"
-    password: "postgres"
+    url: "jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}"
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
   jpa:
     show-sql: true
     hibernate:
@@ -16,10 +16,9 @@ spring:
 
 grade-music:
   jwt:
-    secret-key: "123451234512345123451234512345123451234512345123451234512345123451234512345"
-    expiration: PT15M
-    refresh:
-      expiration: P30D
+    secret-key: ${JWT_SECRET_KEY}
+    expiration: ${JWT_EXPIRATION:PT30M}
+    refresh-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:P180D}
   redis:
-    url: "redis://localhost:6379"
-    password: "passWd"
+    url: "redis://${REDIS_HOST}:${REDIS_PORT}"
+    password: ${REDIS_PASSWORD}
