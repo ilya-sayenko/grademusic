@@ -39,7 +39,7 @@ public class JwtServiceImpl implements JwtService {
                 .claims(claims)
                 .subject(user.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + jwtConfig.getAccessExpiration().toMillis()))
+                .expiration(new Date(System.currentTimeMillis() + jwtConfig.expiration().toMillis()))
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
@@ -49,7 +49,7 @@ public class JwtServiceImpl implements JwtService {
         return Jwts.builder()
                 .subject(user.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + jwtConfig.getRefreshExpiration().toMillis()))
+                .expiration(new Date(System.currentTimeMillis() + jwtConfig.refreshExpiration().toMillis()))
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
@@ -96,7 +96,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private SecretKey constructSecretKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtConfig.getSecretKey());
+        byte[] keyBytes = Decoders.BASE64.decode(jwtConfig.secretKey());
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }
