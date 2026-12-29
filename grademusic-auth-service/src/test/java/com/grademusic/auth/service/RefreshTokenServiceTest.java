@@ -1,6 +1,6 @@
 package com.grademusic.auth.service;
 
-import com.grademusic.auth.config.JwtConfig;
+import com.grademusic.auth.config.JwtProperties;
 import com.grademusic.auth.entity.RefreshToken;
 import com.grademusic.auth.entity.User;
 import com.grademusic.auth.exception.InvalidRefreshTokenException;
@@ -38,14 +38,14 @@ class RefreshTokenServiceTest {
     @Mock
     private RefreshTokenRepository refreshTokenRepository;
 
-    private final JwtConfig jwtConfig = new JwtConfig("test", Duration.ofMillis(1000), Duration.ofMillis(1000));
+    private final JwtProperties jwtProperties = new JwtProperties("test", Duration.ofMillis(1000), Duration.ofMillis(1000));
 
     @InjectMocks
     private RefreshTokenServiceImpl refreshTokenService;
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(refreshTokenService, "jwtConfig", jwtConfig);
+        ReflectionTestUtils.setField(refreshTokenService, "jwtConfig", jwtProperties);
     }
 
     @Test

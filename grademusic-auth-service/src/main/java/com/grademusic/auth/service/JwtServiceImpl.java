@@ -1,6 +1,6 @@
 package com.grademusic.auth.service;
 
-import com.grademusic.auth.config.JwtConfig;
+import com.grademusic.auth.config.JwtProperties;
 import com.grademusic.auth.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -21,7 +21,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
-    private final JwtConfig jwtConfig;
+    private final JwtProperties jwtProperties;
 
     private SecretKey secretKey;
 
@@ -40,7 +40,7 @@ public class JwtServiceImpl implements JwtService {
                 .claims(claims)
                 .subject(user.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + jwtConfig.expiration().toMillis()))
+                .expiration(new Date(System.currentTimeMillis() + jwtProperties.expiration().toMillis()))
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
@@ -50,7 +50,7 @@ public class JwtServiceImpl implements JwtService {
         return Jwts.builder()
                 .subject(user.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + jwtConfig.refreshExpiration().toMillis()))
+                .expiration(new Date(System.currentTimeMillis() + jwtProperties.refreshExpiration().toMillis()))
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
@@ -97,7 +97,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private SecretKey constructSecretKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtConfig.secretKey());
+        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secretKey());
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

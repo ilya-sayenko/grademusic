@@ -1,6 +1,6 @@
 package com.grademusic.auth.service;
 
-import com.grademusic.auth.config.JwtConfig;
+import com.grademusic.auth.config.JwtProperties;
 import com.grademusic.auth.entity.RefreshToken;
 import com.grademusic.auth.entity.User;
 import com.grademusic.auth.exception.InvalidRefreshTokenException;
@@ -19,7 +19,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     private final JwtService jwtService;
 
-    private final JwtConfig jwtConfig;
+    private final JwtProperties jwtProperties;
 
     private final RefreshTokenRepository refreshTokenRepository;
 
@@ -29,7 +29,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         RefreshToken refreshTokenEntity = RefreshToken.builder()
                 .userId(user.getId())
                 .token(refreshToken)
-                .expireDate(LocalDateTime.now(ZoneOffset.UTC).plus(jwtConfig.refreshExpiration()))
+                .expireDate(LocalDateTime.now(ZoneOffset.UTC).plus(jwtProperties.refreshExpiration()))
                 .build();
         return refreshTokenRepository.save(refreshTokenEntity);
     }

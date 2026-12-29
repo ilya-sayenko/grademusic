@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 @ConfigurationProperties(prefix = "grade-music.jwt")
-public record JwtConfig(
+public record JwtProperties(
 
         String secretKey,
 
