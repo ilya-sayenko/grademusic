@@ -7,7 +7,7 @@
 
     <changeSet author="insaenko" id="create_table_user_statistics">
         <createTable tableName="user_statistics">
-            <column name="user_id" type="bigint">
+            <column name="user_id" type="UUID">
                 <constraints unique="true"/>
             </column>
             <column name="average_grade" type="float"/>
@@ -16,7 +16,8 @@
             <column name="first_grade_at" type="date"/>
             <column name="last_grade_at" type="date"/>
             <column name="count_of_reviews" type="bigint"/>
-            <column name="updated_at" type="timestamptz"/>
+            <column name="create_date" type="timestamp with timezone"/>
+            <column name="update_date" type="timestamp with timezone"/>
         </createTable>
 
         <addForeignKeyConstraint

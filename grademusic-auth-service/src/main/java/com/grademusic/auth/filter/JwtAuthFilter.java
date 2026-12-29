@@ -1,11 +1,10 @@
 package com.grademusic.auth.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.grademusic.auth.entity.User;
 import com.grademusic.auth.exception.handler.ErrorResponse;
+import com.grademusic.auth.repository.UserRepository;
 import com.grademusic.auth.service.JwtService;
 import com.grademusic.auth.service.TokenBlacklistService;
-import com.grademusic.auth.service.UserService;
 import com.grademusic.auth.utils.JwtUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,8 +18,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -28,9 +30,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
 
-    private final UserService userService;
-
     private final TokenBlacklistService tokenBlacklistService;
+
+    private final JsonMapper jsonMapper;
+
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -56,14 +60,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        Long userId = jwtService.extractUserId(token);
+        UUID userId = jwtService.extractUserId(token);
 
         if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            User user = userService.findById(userId);
+            Optional<User> userOptional = userRepository.findById(userId);
+            if (userOptional.isEmpty()) {
+                sendError(response, "User not found");
+                return;
+            }
 
+            User user = userOptional.get();
             UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                     user,
-                    user.getPassword(),
+                    null,
                     user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList()
             );
 
@@ -77,7 +86,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         ErrorResponse errorResponse = ErrorResponse.builder().error(message).build();
-        byte[] body = new ObjectMapper().writeValueAsBytes(errorResponse);
+        byte[] body = jsonMapper.writeValueAsBytes(errorResponse);
         response.getOutputStream().write(body);
     }
 }

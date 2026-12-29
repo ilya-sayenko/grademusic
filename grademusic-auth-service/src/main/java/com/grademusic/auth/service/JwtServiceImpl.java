@@ -14,6 +14,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Service
@@ -58,14 +59,14 @@ public class JwtServiceImpl implements JwtService {
     public boolean isValidToken(String token) {
         try {
             return !isTokenExpired(token);
-        } catch (Exception e) {
+        } catch (Exception ex) {
             return false;
         }
     }
 
     @Override
-    public Long extractUserId(String token) {
-        return extractClaim(token, claims -> claims.get("user_id", Long.class));
+    public UUID extractUserId(String token) {
+        return UUID.fromString(extractClaim(token, claims -> claims.get("user_id", String.class)));
     }
 
     @Override

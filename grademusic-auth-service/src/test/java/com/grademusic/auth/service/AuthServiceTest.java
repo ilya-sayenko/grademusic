@@ -20,13 +20,12 @@ import static org.instancio.Select.field;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class AuthServiceTest {
+class AuthServiceTest {
 
     @Mock
     private UserService userService;
@@ -47,36 +46,36 @@ public class AuthServiceTest {
     private AuthServiceImpl authService;
 
     @Test
-    public void shouldLogin() {
+    void shouldLogin() {
         AuthRequest authRequest = Instancio.create(AuthRequest.class);
         User user = Instancio.create(User.class);
         String accessToken = "test";
         RefreshToken refreshToken = Instancio.create(RefreshToken.class);
-        when(userService.findByUsername(eq(authRequest.username()))).thenReturn(user);
-        when(passwordEncoder.matches(eq(authRequest.password()), eq(user.getPassword()))).thenReturn(true);
+        when(userService.findByUsername(authRequest.username())).thenReturn(user);
+        when(passwordEncoder.matches(authRequest.password(), user.getPassword())).thenReturn(true);
         when(jwtService.generateToken(any(User.class))).thenReturn("test");
         when(refreshTokenService.createRefreshToken(any(User.class))).thenReturn(refreshToken);
         AuthResponse authResponse = authService.login(authRequest);
 
-        verify(refreshTokenService, atLeastOnce()).deleteRefreshTokenByUserId(eq(user.getId()));
-        verify(jwtService, atLeastOnce()).generateToken(eq(user));
-        verify(refreshTokenService, atLeastOnce()).createRefreshToken(eq(user));
+        verify(refreshTokenService, atLeastOnce()).deleteRefreshTokenByUserId(user.getId());
+        verify(jwtService, atLeastOnce()).generateToken(user);
+        verify(refreshTokenService, atLeastOnce()).createRefreshToken(user);
         assertEquals(accessToken, authResponse.accessToken());
         assertEquals(refreshToken.getToken(), authResponse.refreshToken());
     }
 
     @Test
-    public void shouldThrowWhileLoginIfPasswordInvalid() {
+    void shouldThrowWhileLoginIfPasswordInvalid() {
         AuthRequest authRequest = Instancio.create(AuthRequest.class);
         User user = Instancio.create(User.class);
-        when(userService.findByUsername(eq(authRequest.username()))).thenReturn(user);
-        when(passwordEncoder.matches(eq(authRequest.password()), eq(user.getPassword()))).thenReturn(false);
+        when(userService.findByUsername(authRequest.username())).thenReturn(user);
+        when(passwordEncoder.matches(authRequest.password(), user.getPassword())).thenReturn(false);
 
         assertThrows(InvalidPasswordException.class, () -> authService.login(authRequest));
     }
 
     @Test
-    public void shouldRegister() {
+    void shouldRegister() {
         RegisterRequest registerRequest = Instancio.create(RegisterRequest.class);
         authService.register(registerRequest);
 
@@ -84,20 +83,20 @@ public class AuthServiceTest {
     }
 
     @Test
-    public void shouldRefresh() {
+    void shouldRefresh() {
         User user = Instancio.create(User.class);
         RefreshTokenRequest refreshTokenRequest = Instancio.create(RefreshTokenRequest.class);
         RefreshToken oldRefreshToken = Instancio.create(RefreshToken.class);
         RefreshToken newRefreshToken = Instancio.create(RefreshToken.class);
         String newAccessToken = "test";
-        when(refreshTokenService.verifyRefreshToken(eq(refreshTokenRequest.refreshToken()))).thenReturn(oldRefreshToken);
-        when(jwtService.extractUsername(eq(oldRefreshToken.getToken()))).thenReturn(user.getUsername());
-        when(userService.findByUsername(eq(user.getUsername()))).thenReturn(user);
-        when(jwtService.generateToken(eq(user))).thenReturn(newAccessToken);
-        when(refreshTokenService.createRefreshToken(eq(user))).thenReturn(newRefreshToken);
+        when(refreshTokenService.verifyRefreshToken(refreshTokenRequest.refreshToken())).thenReturn(oldRefreshToken);
+        when(jwtService.extractUsername(oldRefreshToken.getToken())).thenReturn(user.getUsername());
+        when(userService.findByUsername(user.getUsername())).thenReturn(user);
+        when(jwtService.generateToken(user)).thenReturn(newAccessToken);
+        when(refreshTokenService.createRefreshToken(user)).thenReturn(newRefreshToken);
         AuthResponse authResponse = authService.refresh(refreshTokenRequest);
 
-        verify(refreshTokenService, atLeastOnce()).deleteRefreshTokenByUserId(eq(user.getId()));
+        verify(refreshTokenService, atLeastOnce()).deleteRefreshTokenByUserId(user.getId());
         assertEquals(newAccessToken, authResponse.accessToken());
         assertEquals(newRefreshToken.getToken(), authResponse.refreshToken());
     }
@@ -108,10 +107,10 @@ public class AuthServiceTest {
         RefreshToken oldRefreshToken = Instancio.of(RefreshToken.class)
                 .set(field(RefreshToken::getToken), logoutRequest.refreshToken())
                 .create();
-        when(refreshTokenService.verifyRefreshToken(eq(logoutRequest.refreshToken()))).thenReturn(oldRefreshToken);
+        when(refreshTokenService.verifyRefreshToken(logoutRequest.refreshToken())).thenReturn(oldRefreshToken);
         authService.logout(logoutRequest);
 
-        verify(tokenBlacklistService, atLeastOnce()).addToBlacklist(eq(logoutRequest.accessToken()));
-        verify(refreshTokenService, atLeastOnce()).deleteRefreshToken(eq(logoutRequest.refreshToken()));
+        verify(tokenBlacklistService, atLeastOnce()).addToBlacklist(logoutRequest.accessToken());
+        verify(refreshTokenService, atLeastOnce()).deleteRefreshToken(logoutRequest.refreshToken());
     }
 }

@@ -1,11 +1,16 @@
 package com.grademusic.auth.controller.model;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public record UserResponse(
-        long id,
+
+        UUID id,
+
         String username,
+
         String email,
+
         OffsetDateTime createDate
 ) {
 }

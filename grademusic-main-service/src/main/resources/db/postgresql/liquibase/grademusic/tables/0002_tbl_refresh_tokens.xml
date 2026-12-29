@@ -7,12 +7,12 @@
 
     <changeSet author="insaenko" id="create_table_refresh_tokens">
         <createTable tableName="refresh_tokens">
-            <column name="id" type="bigserial">
+            <column name="id" type="UUID">
                 <constraints primaryKey="true"/>
             </column>
-            <column name="user_id" type="bigint"/>
+            <column name="user_id" type="UUID"/>
             <column name="token" type="varchar(255)"/>
-            <column name="expires_at" type="timestamptz"/>
+            <column name="expire_date" type="timestamptz"/>
         </createTable>
 
         <addForeignKeyConstraint

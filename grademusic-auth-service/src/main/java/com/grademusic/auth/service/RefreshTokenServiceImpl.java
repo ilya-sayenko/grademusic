@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +29,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         RefreshToken refreshTokenEntity = RefreshToken.builder()
                 .userId(user.getId())
                 .token(refreshToken)
-                .expireDate(LocalDateTime.now().plus(jwtConfig.refreshExpiration()))
+                .expireDate(LocalDateTime.now(ZoneOffset.UTC).plus(jwtConfig.refreshExpiration()))
                 .build();
         return refreshTokenRepository.save(refreshTokenEntity);
     }
@@ -35,13 +37,13 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     public RefreshToken verifyRefreshToken(String refreshToken) {
         return refreshTokenRepository.findByToken(refreshToken)
-                .filter(t -> t.getExpireDate().isAfter(LocalDateTime.now()))
+                .filter(t -> t.getExpireDate().isAfter(LocalDateTime.now(ZoneOffset.UTC)))
                 .orElseThrow(() -> new InvalidRefreshTokenException("Invalid refresh token"));
     }
 
     @Override
     @Transactional
-    public void deleteRefreshTokenByUserId(long userId) {
+    public void deleteRefreshTokenByUserId(UUID userId) {
         refreshTokenRepository.deleteByUserId(userId);
     }
 

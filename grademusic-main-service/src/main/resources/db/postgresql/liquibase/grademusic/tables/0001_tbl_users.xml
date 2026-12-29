@@ -7,15 +7,15 @@
 
     <changeSet author="insaenko" id="create_table_users">
         <createTable tableName="users">
-            <column name="id" type="bigserial">
+            <column name="id" type="UUID">
                 <constraints primaryKey="true"/>
             </column>
             <column name="username" type="varchar(255)"/>
             <column name="email" type="varchar(255)"/>
             <column name="password" type="varchar(255)"/>
             <column name="roles" type="varchar[]"/>
-            <column name="created_at" type="timestamptz"/>
-            <column name="updated_at" type="timestamptz"/>
+            <column name="create_date" type="timestamp with timezone"/>
+            <column name="update_date" type="timestamp with timezone"/>
         </createTable>
 
         <createIndex indexName="users_email_unique_index" tableName="users" unique="true">

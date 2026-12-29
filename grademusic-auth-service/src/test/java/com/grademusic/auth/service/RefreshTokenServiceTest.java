@@ -16,20 +16,21 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.instancio.Select.field;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RefreshTokenServiceTest {
+class RefreshTokenServiceTest {
 
     @Mock
     private JwtService jwtService;
@@ -37,19 +38,18 @@ public class RefreshTokenServiceTest {
     @Mock
     private RefreshTokenRepository refreshTokenRepository;
 
-    private final JwtConfig jwtConfig = new JwtConfig();
+    private final JwtConfig jwtConfig = new JwtConfig("test", Duration.ofMillis(1000), Duration.ofMillis(1000));
 
     @InjectMocks
     private RefreshTokenServiceImpl refreshTokenService;
 
     @BeforeEach
-    public void setUp() {
-        jwtConfig.setRefreshExpiration(Duration.ofMillis(1000));
+    void setUp() {
         ReflectionTestUtils.setField(refreshTokenService, "jwtConfig", jwtConfig);
     }
 
     @Test
-    public void shouldCreateRefreshToken() {
+    void shouldCreateRefreshToken() {
         User user = Instancio.create(User.class);
         when(jwtService.generateRefreshToken(any(User.class))).thenReturn("test");
         refreshTokenService.createRefreshToken(user);
@@ -59,7 +59,7 @@ public class RefreshTokenServiceTest {
     }
 
     @Test
-    public void shouldVerifyRefreshToken() {
+    void shouldVerifyRefreshToken() {
         RefreshToken refreshToken = Instancio.of(RefreshToken.class)
                 .set(field(RefreshToken::getExpireDate), LocalDateTime.now().plusHours(1))
                 .create();
@@ -69,29 +69,30 @@ public class RefreshTokenServiceTest {
     }
 
     @Test
-    public void shouldThrowWhileVerifyingRefreshToken() {
+    void shouldThrowWhileVerifyingRefreshToken() {
         RefreshToken refreshToken = Instancio.of(RefreshToken.class)
-                .set(field(RefreshToken::getExpireDate), LocalDateTime.now().minusHours(1))
+                .set(field(RefreshToken::getExpireDate), LocalDateTime.now(ZoneOffset.UTC).minusHours(1))
                 .create();
         when(refreshTokenRepository.findByToken(anyString())).thenReturn(Optional.of(refreshToken));
+        String token = refreshToken.getToken();
 
         assertThrows(InvalidRefreshTokenException.class,
-                () -> refreshTokenService.verifyRefreshToken(refreshToken.getToken()));
+                () -> refreshTokenService.verifyRefreshToken(token));
     }
 
     @Test
-    public void shouldDeleteRefreshTokenByUserId() {
-        long userId = 1L;
+    void shouldDeleteRefreshTokenByUserId() {
+        UUID userId = UUID.randomUUID();
         refreshTokenService.deleteRefreshTokenByUserId(userId);
 
-        verify(refreshTokenRepository, atLeastOnce()).deleteByUserId(eq(userId));
+        verify(refreshTokenRepository, atLeastOnce()).deleteByUserId(userId);
     }
 
     @Test
-    public void shouldDeleteRefreshToken() {
+    void shouldDeleteRefreshToken() {
         String refreshToken = "test";
         refreshTokenService.deleteRefreshToken(refreshToken);
 
-        verify(refreshTokenRepository, atLeastOnce()).deleteByToken(eq(refreshToken));
+        verify(refreshTokenRepository, atLeastOnce()).deleteByToken(refreshToken);
     }
 }

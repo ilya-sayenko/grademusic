@@ -7,6 +7,8 @@ public record RedisConfig(
 
         String url,
 
+        String username,
+
         String password
 ) {
 }

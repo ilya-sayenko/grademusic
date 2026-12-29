@@ -16,9 +16,10 @@ public class RedissonConfig {
     @Bean
     public RedissonClient redissonClient() {
         Config config = new Config();
+        config.setUsername(redisConfig.username());
+        config.setPassword(redisConfig.password());
         config.useSingleServer()
                 .setAddress(redisConfig.url())
-                .setPassword(redisConfig.password())
                 .setConnectionPoolSize(1)
                 .setConnectionMinimumIdleSize(1);
 

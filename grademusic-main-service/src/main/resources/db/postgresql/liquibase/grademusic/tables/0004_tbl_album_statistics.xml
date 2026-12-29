@@ -14,7 +14,8 @@
             <column name="count_of_grades" type="bigint"/>
             <column name="count_of_wishlist_items" type="bigint"/>
             <column name="count_of_reviews" type="bigint"/>
-            <column name="updated_at" type="timestamptz"/>
+            <column name="create_date" type="timestamp with timezone"/>
+            <column name="update_date" type="timestamp with timezone"/>
         </createTable>
     </changeSet>
 </databaseChangeLog>

@@ -7,9 +7,9 @@
 
     <changeSet author="insaenko" id="create_table_user_wishlists">
         <createTable tableName="user_wishlists">
-            <column name="user_id" type="bigint"/>
+            <column name="user_id" type="UUID"/>
             <column name="album_id" type="varchar(255)"/>
-            <column name="created_at" type="timestamptz"/>
+            <column name="create_date" type="timestamp with timezone"/>
         </createTable>
 
         <addPrimaryKey

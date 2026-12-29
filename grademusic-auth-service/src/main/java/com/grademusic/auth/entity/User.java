@@ -19,6 +19,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Builder
@@ -31,8 +32,8 @@ public class User {
 
     @Id
     @Column(name = "id")
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "username")
     private String username;
@@ -47,11 +48,11 @@ public class User {
     @Column(name = "roles")
     private List<Role> roles;
 
-    @Column(name = "created_at")
+    @Column(name = "create_date")
     @CreationTimestamp
     private OffsetDateTime createDate;
 
-    @Column(name = "updated_at")
+    @Column(name = "update_date")
     @UpdateTimestamp
     private OffsetDateTime updateDate;
 }

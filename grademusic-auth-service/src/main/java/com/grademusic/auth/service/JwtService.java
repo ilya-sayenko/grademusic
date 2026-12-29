@@ -3,6 +3,7 @@ package com.grademusic.auth.service;
 import com.grademusic.auth.entity.User;
 
 import java.util.Date;
+import java.util.UUID;
 
 public interface JwtService {
 
@@ -12,7 +13,7 @@ public interface JwtService {
 
     boolean isValidToken(String token);
 
-    Long extractUserId(String token);
+    UUID extractUserId(String token);
 
     String extractUsername(String token);
 

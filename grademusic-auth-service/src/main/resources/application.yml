@@ -21,4 +21,5 @@ grade-music:
     refresh-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:P180D}
   redis:
     url: "redis://${REDIS_HOST}:${REDIS_PORT}"
+    username: ${REDIS_USER}
     password: ${REDIS_PASSWORD}
